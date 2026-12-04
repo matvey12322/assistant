@@ -1,6 +1,6 @@
 import argparse
 import time
-from app.client import call_with_stream, call
+from app.client import call_with_stream, call, extract, ExtractError
 
 parser = argparse.ArgumentParser()
 parser.add_argument('input', help='Запрос')
@@ -37,7 +37,10 @@ if args.stream:
     except KeyboardInterrupt:
         print("\nОтвет модели прерван")
 else:
-    print(*call(args.input), sep="\n")
-    all_call = time.perf_counter()
-    print(f"всего: {all_call - start_time}")
+    try:
+        print(extract(args.input))
+        all_call = time.perf_counter()
+        print(f"всего: {all_call - start_time}")
+    except ExtractError as err:
+        print(err)
 
